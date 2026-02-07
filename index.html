@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <!-- Author of this game -->
+  <meta name="author" content="Shane R">
+
+  <title>Bear Ninja Hunter</title>
+
+  <style>
+    /* ==========================
+       Basic styling for the page
+       ========================== */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0; /* Light gray background */
+      padding: 20px;
+      color: #333;
+    }
+
+    #gameResults {
+      margin-top: 20px;
+      padding: 15px;
+      border: 2px solid #444;
+      border-radius: 10px;
+      background-color: #fff; /* White background for the results box */
+    }
+
+    /* Style for when the player wins */
+    .winner {
+      color: green;
+      font-weight: bold;
+    }
+
+    /* Style for when the computer wins */
+    .computerWin {
+      color: red;
+      font-weight: bold;
+    }
+
+    /* Style for a tie */
+    .tie {
+      color: orange;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Bear Ninja Hunter</h1>
+
+  <!-- This is where all game results and scores will be displayed -->
+  <p id="gameResults">Game results will appear here.</p>
+
+  <script>
+    // ================================
+    // 1. DECLARE ALL VARIABLES
+    // ================================
+
+    let playerName;           // Stores the player's name for personalization
+    let playerChoice;         // Stores the player's choice for each round
+    let computerChoice;       // Stores the computer's random choice
+    let winner;               // Stores who won this round: player, computer, or tie
+    let playAgain;            // Checks if the player wants to play another round
+    let resultMessage = "";   // Message describing the result of the current round
+    let finalResults = "";    // Stores all rounds to display at the end
+    let playerScore = 0;      // Counter for player's wins
+    let computerScore = 0;    // Counter for computer's wins
+    const choices = ["Bear", "Ninja", "Hunter"]; // The three possible game options
+
+    // ================================
+    // 2. GREET THE PLAYER
+    // ================================
+
+    // Ask the player for their name so we can personalize messages
+    playerName = prompt("Welcome to Bear Ninja Hunter! What is your name?");
+
+    // If they click cancel or leave it blank, assign a default name
+    if (playerName === null || playerName.trim() === "") {
+      alert("You didn't enter a name. We'll call you 'Player'.");
+      playerName = "Player";
+    } else {
+      // Remove extra spaces if they typed a name
+      playerName = playerName.trim();
+    }
+
+    // Greet the player with an alert
+    alert("Hello " + playerName + "! Let's get ready to play Bear Ninja Hunter!");
+
+    // ================================
+    // 3. MAIN GAME LOOP
+    // ================================
+
+    do {
+      // Ask the player to pick Bear, Ninja, or Hunter
+      playerChoice = prompt("Choose Bear, Ninja, or Hunter:").trim();
+
+      // Handle cancel button: stop the game if clicked
+      if (playerChoice === null) {
+        alert("You cancelled the game. Goodbye!");
+        break; // Exit the loop
+      }
+
+      // Handle empty input: prompt again if nothing is typed
+      if (playerChoice === "") {
+        alert("You must enter Bear, Ninja, or Hunter. Please try again.");
+        continue; // Restart the loop
+      }
+
+      // Force consistent capitalization: first letter uppercase, rest lowercase
+      playerChoice = playerChoice.charAt(0).toUpperCase() + playerChoice.slice(1).toLowerCase();
+
+      // Validate input: if the player didn't choose a valid option, ask again
+      if (!choices.includes(playerChoice)) {
+        alert("Oops! That's not a valid choice. Enter Bear, Ninja, or Hunter exactly.");
+        continue; // Restart the loop
+      }
+
+      // Randomly pick the computer's choice
+      const randomIndex = Math.floor(Math.random() * choices.length); // pick a random index
+      computerChoice = choices[randomIndex]; // get the choice from the array
+
+      // ================================
+      // 4. DETERMINE WHO WINS THIS ROUND
+      // ================================
+
+      if (playerChoice === computerChoice) {
+        // If both chose the same, it's a tie
+        winner = "Tie";
+      } else {
+        // Otherwise, use game rules to determine the winner
+        switch (playerChoice) {
+          case "Bear":
+            winner = (computerChoice === "Ninja") ? playerName : "Computer";
+            break;
+          case "Ninja":
+            winner = (computerChoice === "Hunter") ? playerName : "Computer";
+            break;
+          case "Hunter":
+            winner = (computerChoice === "Bear") ? playerName : "Computer";
+            break;
+        }
+      }
+
+      // Update scores based on winner
+      if (winner === playerName) playerScore++;
+      else if (winner === "Computer") computerScore++;
+
+      // ================================
+      // 5. CREATE RESULT MESSAGE
+      // ================================
+
+      // Decide which CSS class to use for color highlighting
+      let winnerClass = (winner === playerName) ? "winner" :
+                        (winner === "Computer") ? "computerWin" : "tie";
+
+      // Create a message describing this round for alerts and console
+      resultMessage = playerName + " chose " + playerChoice + ". Computer chose " + computerChoice + ".\n";
+      resultMessage += (winner === "Tie") ? "It's a tie!" : winner + " wins this round!";
+
+      // Add this round to finalResults with HTML for colored output
+      finalResults += `<p class="${winnerClass}">${playerName} chose ${playerChoice}. Computer chose ${computerChoice}.<br>`;
+      finalResults += (winner === "Tie") ? "It's a tie!" : winner + " wins this round!</p>";
+
+      // ================================
+      // 6. SHOW THE RESULT TO PLAYER
+      // ================================
+
+      alert(resultMessage);      // Show the round result in a popup
+      console.log(resultMessage); // Also log it to the console
+
+      // Ask if the player wants to play again
+      playAgain = prompt("Do you want to play again? (Yes/No)");
+      if (playAgain === null) {
+        alert("Thanks for playing! Goodbye!");
+        break; // Stop the game if they click cancel
+      }
+
+      // Clean up and normalize input
+      playAgain = playAgain.trim();
+      playAgain = playAgain.charAt(0).toUpperCase() + playAgain.slice(1).toLowerCase();
+
+    } while (playAgain === "Yes"); // Continue looping as long as the player says "Yes"
+
+    // ================================
+    // 7. DISPLAY FINAL RESULTS AND SCORE
+    // ================================
+
+    if (finalResults !== "") {
+      // Create a score summary message
+      let scoreMessage = `<h2>Final Score</h2>
+                          <p>${playerName}: ${playerScore} | Computer: ${computerScore}</p>`;
+
+      // Display all rounds and final score on the page
+      document.getElementById("gameResults").innerHTML =
+        "<h2>Game Results for " + playerName + ":</h2>" + finalResults + scoreMessage;
+
+      // Add a final winner message based on who has more wins
+      let finalWinnerMessage = "";
+      if (playerScore > computerScore) {
+        finalWinnerMessage = `<p class="winner">Congratulations ${playerName}! You won the game!</p>`;
+      } else if (computerScore > playerScore) {
+        finalWinnerMessage = `<p class="computerWin">The computer won the game! Better luck next time!</p>`;
+      } else {
+        finalWinnerMessage = `<p class="tie">The game ended in a tie!</p>`;
+      }
+
+      // Add the final winner message to the results
+      document.getElementById("gameResults").innerHTML += finalWinnerMessage;
+    }
+  </script>
+
+</body>
+</html>
